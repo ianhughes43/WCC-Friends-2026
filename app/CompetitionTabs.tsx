@@ -5,6 +5,7 @@ import { ReactNode, useEffect, useState } from "react";
 type TabKey = "overall" | "squid" | "tour" | "history";
 
 type CompetitionTabsProps = {
+  initialTab?: TabKey;
   overall: ReactNode;
   squid: ReactNode;
   tour: ReactNode;
@@ -13,17 +14,23 @@ type CompetitionTabsProps = {
 
 const validTabs: TabKey[] = ["overall", "squid", "tour", "history"];
 
-export default function CompetitionTabs({ overall, squid, tour, history }: CompetitionTabsProps) {
-  const [active, setActive] = useState<TabKey>("overall");
+export default function CompetitionTabs({ overall, squid, tour, history, initialTab = "overall" }: CompetitionTabsProps) {
+  const [active, setActive] = useState<TabKey>(initialTab);
 
   useEffect(() => {
-    const hash = window.location.hash.replace("#", "") as TabKey;
-    if (validTabs.includes(hash)) setActive(hash);
+    const url = new URL(window.location.href);
+    const queryTab = url.searchParams.get("tab") as TabKey;
+    const hash = url.hash.slice(1) as TabKey;
+    if (validTabs.includes(queryTab)) setActive(queryTab);
+    else if (validTabs.includes(hash)) setActive(hash);
   }, []);
 
   function changeTab(tab: TabKey) {
     setActive(tab);
-    window.history.replaceState(null, "", `#${tab}`);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", tab);
+    url.hash = "";
+    window.history.replaceState(null, "", url.toString());
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 

@@ -20,7 +20,13 @@ function movement(rank: number, last: number) {
   return { symbol: `▼ ${rank - last}`, cls: "down" };
 }
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string | string[] }>;
+}) {
+  const { tab } = await searchParams;
+  const initialTab = tab === "squid" || tab === "tour" || tab === "history" ? tab : "overall";
   try {
     const [bootstrap, league] = await Promise.all([
       getBootstrap(),
@@ -179,7 +185,7 @@ export default async function Home() {
           <a className="join" href={`https://fantasy.premierleague.com/leagues/auto-join/${joinCode}`} target="_blank" rel="noreferrer">Join League ↗</a>
         </header>
 
-        <CompetitionTabs overall={overall} squid={squid} tour={tour} history={<GameweekHistory histories={histories} events={bootstrap.events} currentGw={current.id} liveProjections={Object.fromEntries(league.standings.map(manager => [manager.entry, projections[manager.entry] ? { points: projections[manager.entry]!.points, autoSubDelta: projections[manager.entry]!.autoSubDelta } : null]))} />} />
+        <CompetitionTabs initialTab={initialTab} overall={overall} squid={squid} tour={tour} history={<GameweekHistory histories={histories} events={bootstrap.events} currentGw={current.id} liveProjections={Object.fromEntries(league.standings.map(manager => [manager.entry, projections[manager.entry] ? { points: projections[manager.entry]!.points, autoSubDelta: projections[manager.entry]!.autoSubDelta } : null]))} />} />
 
         <footer>Unofficial FPL companion for Willoughby Cricket &amp; Friends. Scores refresh from the public Fantasy Premier League endpoints.</footer>
       </main>
